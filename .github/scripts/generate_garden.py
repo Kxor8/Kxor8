@@ -301,6 +301,29 @@ def render(days, start, today):
     out.append("</g></svg>")
     return "\n".join(out)
 
+def make_night(svg):
+    """Turn the day garden into a night garden."""
+    swaps = {
+        "#6fcdfb": "#070d24", "#c6efff": "#152552", "#fff4c9": "#35306b",  # sky
+        "#14532d": "#f1f5ff", "#24563a": "#b9c8f0", "#d6336c": "#ff9ecb",  # text
+        "#bde88a": "#24503f", "#c8ee98": "#285744", "#a9d978": "#1d4034",  # empty ground
+        "#8fdb55": "#2f6b45", "#7ed04b": "#35764a", "#6cc443": "#3b8150", "#5bb83c": "#428c55",
+        "#86bf5c": "#163329", "#ffd93b": "#f6edc4",  # tile lines, sun becomes moon
+        'fill="#fff" opacity=".92"': 'fill="#8ea0d0" opacity=".25"',  # clouds
+        'opacity=".45"/>': 'opacity=".12"/>',  # rainbow
+    }
+    for old, new in swaps.items():
+        svg = svg.replace(old, new)
+    rng = random.Random(1)
+    stars = "".join(
+        f'<circle cx="{rng.randint(10, W - 10)}" cy="{rng.randint(75, 190)}" r="{rng.uniform(.6, 1.5):.1f}" fill="#fff">'
+        f'<animate attributeName="opacity" values=".1;1;.1" dur="{rng.uniform(2, 5):.1f}s" repeatCount="indefinite"/></circle>'
+        for _ in range(60)
+    )
+    svg = svg.replace('fill="url(#sky)"/>', 'fill="url(#sky)"/>' + stars, 1)
+    moon_shadow = '<circle cx="891" cy="48" r="20" fill="#0b1330"/>'
+    svg = svg.replace('r="23" fill="#f6edc4"/></g>', 'r="23" fill="#f6edc4"/></g>' + moon_shadow)
+    return svg.replace("</style>", ".rays{display:none}</style>")
 
 def main():
     today = datetime.now(timezone.utc).date()
@@ -309,7 +332,11 @@ def main():
     source = (demo_days if demo else fetch_days)(start, today)
     days = {d: c for d, c in source.items() if start <= d <= today}
     with open(OUTPUT, "w", encoding="utf-8") as file:
-        file.write(render(days, start, today))
+        svg = render(days, start, today)
+        hour = datetime.now(timezone(timedelta(hours=5, minutes=30))).hour  # India time
+        if not 6 <= hour < 18:
+            svg = make_night(svg)
+        file.write(svg)
     print(f"Generated {OUTPUT}: {sum(days.values())} contributions.")
 
 
