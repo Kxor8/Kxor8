@@ -100,4 +100,4 @@ jobs:
           base: ""
           plugin_followup: yes
           plugin_followup_sections: user
-          plugin_notable: yes
+          plugin_notable: no
