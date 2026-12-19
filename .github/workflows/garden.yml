@@ -2,7 +2,7 @@ name: Contribution Garden
 
 on:
   schedule:
-    - cron: "30 7,19 * * *"
+     - cron: "0 2,14 * * *"
   workflow_dispatch:
   push:
     branches: [main]
